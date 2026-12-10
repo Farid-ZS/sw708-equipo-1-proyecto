@@ -348,3 +348,90 @@ describe('exigirJson', () => {
     ])
   })
 })
+
+// ---------- casos borde (Paso 03) ----------
+
+describe('casos borde: límites de asiento, tipos y errores no estándar', () => {
+  for (const [etiqueta, asiento, esperado] of [
+    ['un dígito cero (A0)', 'A0', 'A0'],
+    ['dos dígitos cero (A00)', 'A00', 'A00'],
+    ['límite superior Z99', 'Z99', 'Z99'],
+    ['minúscula z0', 'z0', 'Z0'],
+  ] as const) {
+    test(`asiento válido límite ${etiqueta} → 201 con "${esperado}"`, async () => {
+      const resultado = await controlador().ejecutar({ ...CUERPO_VALIDO, asiento })
+      assert.equal(resultado.status, 201)
+      assert.equal(resultado.data?.asiento, esperado)
+    })
+  }
+
+  for (const [etiqueta, asiento] of [
+    ['asiento con espacio intermedio ("A 1")', 'A 1'],
+    ['asiento con letra ñ ("Ñ1")', 'Ñ1'],
+  ] as const) {
+    test(`${etiqueta} → 400 por patrón`, async () => {
+      assert.deepEqual(
+        await controlador().ejecutar({ ...CUERPO_VALIDO, asiento }),
+        datosInvalidos('El asiento debe ser una letra seguida de un número (ej. A12)')
+      )
+    })
+  }
+
+  test('asiento con salto de línea ("A1\\n") → .trim() lo limpia y responde 201', async () => {
+    const resultado = await controlador().ejecutar({ ...CUERPO_VALIDO, asiento: 'A1\n' })
+    assert.equal(resultado.status, 201)
+    assert.equal(resultado.data?.asiento, 'A1')
+  })
+
+  test('nombre_cliente de exactamente 120 caracteres sin espacios → 201', async () => {
+    const exacto120 = 'a'.repeat(120)
+    const resultado = await controlador().ejecutar({ ...CUERPO_VALIDO, nombre_cliente: exacto120 })
+    assert.equal(resultado.status, 201)
+    assert.equal(resultado.data?.nombre_cliente, exacto120)
+  })
+
+  test('nombre_cliente con 60 emojis (length UTF-16 = 120) → 201; 61 emojis (length = 122) → 400', async () => {
+    const ok = await controlador().ejecutar({ ...CUERPO_VALIDO, nombre_cliente: '😀'.repeat(60) })
+    assert.equal(ok.status, 201)
+
+    const excedido = await controlador().ejecutar({
+      ...CUERPO_VALIDO,
+      nombre_cliente: '😀'.repeat(61),
+    })
+    assert.deepEqual(
+      excedido,
+      datosInvalidos('El nombre_cliente no puede superar 120 caracteres')
+    )
+  })
+
+  test('cuerpo como instancia de Date (typeof === "object") → trata como objeto sin campos', async () => {
+    assert.deepEqual(
+      await controlador().ejecutar(new Date()),
+      datosInvalidos('Faltan datos obligatorios')
+    )
+  })
+
+  test('valores booleanos en campos → 400 "debe ser texto"', async () => {
+    assert.deepEqual(
+      await controlador().ejecutar({ ...CUERPO_VALIDO, asiento: true }),
+      datosInvalidos('El campo asiento debe ser texto')
+    )
+  })
+
+  test('repositorio rechaza con valor primitivo (no Error) → 500 ERROR_INTERNO', async () => {
+    const consola = mock.method(console, 'error', () => {})
+    const repoPrimitivo: BoletoRepository = {
+      async guardar() {
+        throw 'fallo crudo en string'
+      },
+      async buscarPorAsiento() {
+        return null
+      },
+    }
+    assert.deepEqual(
+      await controlador(repoPrimitivo).ejecutar(CUERPO_VALIDO),
+      errorEsperado(500, 'ERROR_INTERNO', 'Error interno del servidor')
+    )
+    assert.equal(consola.mock.callCount(), 1)
+  })
+})
