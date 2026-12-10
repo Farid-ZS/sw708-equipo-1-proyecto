@@ -55,6 +55,7 @@ const CAMPOS_PERMITIDOS: ReadonlyArray<keyof CrearReservaRequest> = [
   'asiento',
   'nombre_cliente',
 ]
+const CAMPOS_PERMITIDOS_SET = new Set<string>(CAMPOS_PERMITIDOS)
 
 function errorDatosInvalidos(mensaje: string): ErrorResponse {
   return { status: 400, codigo: ErrorResponseCodigoEnum.DatosInvalidos, error: mensaje }
@@ -94,7 +95,7 @@ function traducirPeticion(cuerpo: unknown): CrearReservaRequest | ErrorResponse 
   const datos = cuerpo as Record<string, unknown>
 
   const desconocidos = Object.keys(datos).filter(
-    (campo) => !CAMPOS_PERMITIDOS.includes(campo as keyof CrearReservaRequest)
+    (campo) => !CAMPOS_PERMITIDOS_SET.has(campo)
   )
   if (desconocidos.length > 0) {
     return errorDatosInvalidos(`Campos no permitidos: ${desconocidos.join(', ')}`)
@@ -160,6 +161,22 @@ function traducirRespuesta(boleto: Boleto): ReservaCreadaResponse {
   }
 }
 
+function traducirErrorDominio(error: unknown): ResultadoReserva | undefined {
+  if (error instanceof DatosInvalidosError) {
+    return errorDatosInvalidos(error.message)
+  }
+  if (error instanceof AsientoOcupadoError) {
+    return errorAsientoOcupado(error.message)
+  }
+  if (error instanceof ServicioNoDisponibleError) {
+    return {
+      status: 503,
+      codigo: 'SERVICIO_NO_DISPONIBLE',
+      error: error.message,
+    }
+  }
+}
+
 export class ReservasController {
   private readonly useCase: ReservarBoletoUseCase
 
@@ -185,18 +202,9 @@ export class ReservasController {
       )
       return traducirRespuesta(boleto)
     } catch (error) {
-      if (error instanceof DatosInvalidosError) {
-        return errorDatosInvalidos(error.message)
-      }
-      if (error instanceof AsientoOcupadoError) {
-        return errorAsientoOcupado(error.message)
-      }
-      if (error instanceof ServicioNoDisponibleError) {
-        return {
-          status: 503,
-          codigo: 'SERVICIO_NO_DISPONIBLE',
-          error: error.message,
-        }
+      const resultadoError = traducirErrorDominio(error)
+      if (resultadoError !== undefined) {
+        return resultadoError
       }
       // No se exponen detalles de infraestructura al consumidor.
       console.error('Error no esperado en reserva:', error)
