@@ -1,9 +1,9 @@
-# Leyenda del Modelo C4 — Lumiere App (CineStar Barrio)
+# Leyenda del Modelo C4 — Lumiere
 
 ## 1. Qué muestra cada figura
 
 - **Nivel 1 — Contexto:** representamos nuestro sistema como una única caja
-  (Lumiere App) junto a los dos roles que interactúan directamente con él:
+  (Lumiere) junto a los dos roles que interactúan directamente con él:
   Cliente (consulta cartelera, selecciona función y reserva/compra boletos) y
   Administrador (gestiona películas, funciones, salas, sedes, ventas y
   reportes). Modelamos dos sistemas externos: el Sistema de correo electrónico

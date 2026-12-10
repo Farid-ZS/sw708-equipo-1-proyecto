@@ -1,5 +1,5 @@
 workspace {
-    name "LumiereApp"
+    name "Lumiere"
 
     model {
         cliente = person "Cliente" "Usuario que consulta cartelera, selecciona función y realiza reserva/compra de boletos."
@@ -7,7 +7,7 @@ workspace {
         correo = softwareSystem "Sistema de correo electrónico" "Servicio externo para envío de notificaciones." "External"
         pagos = softwareSystem "Pasarela de pagos" "Servicio externo para procesamiento de pagos." "External"
 
-        lumiere = softwareSystem "Lumiere App" "Sistema web monolítico modular para reserva y venta de boletos de cine." {
+        lumiere = softwareSystem "Lumiere" "Sistema web monolítico modular para reserva y venta de boletos de cine." {
             spa = container "Aplicación Web SPA" "Interfaz para clientes y administración." "React" "Web Browser"
             api = container "API Backend" "API REST monolítica modular." "Node.js" "Server" {
                 router = component "API Router" "Enruta las peticiones HTTP a cada módulo." "Express"
