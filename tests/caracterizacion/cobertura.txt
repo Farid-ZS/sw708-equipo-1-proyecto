@@ -1,0 +1,66 @@
+▶ traducirPeticion: forma del cuerpo
+  ✔ cuerpo null → 400 "El cuerpo debe ser un objeto JSON"
+  ✔ cuerpo undefined → 400 "El cuerpo debe ser un objeto JSON"
+  ✔ cuerpo array vacío → 400 "El cuerpo debe ser un objeto JSON"
+  ✔ cuerpo texto → 400 "El cuerpo debe ser un objeto JSON"
+  ✔ cuerpo número → 400 "El cuerpo debe ser un objeto JSON"
+  ✔ campos desconocidos → 400 y los lista en orden, separados por coma
+  ✔ hallazgo: los campos desconocidos se revisan ANTES que los faltantes
+  ✔ objeto vacío → 400 "Faltan datos obligatorios"
+  ✔ falta nombre_cliente → 400 "Faltan datos obligatorios"
+  ✔ campo en null → 400 "Faltan datos obligatorios"
+  ✔ campo no string → 400 "El campo <campo> debe ser texto"
+  ✔ hallazgo: se valida campo por campo en orden funcion_id, asiento, nombre_cliente
+✔ traducirPeticion: forma del cuerpo
+▶ traducirPeticion: asiento
+  ✔ asiento "AA1" → 400 por patrón
+  ✔ asiento "A123" → 400 por patrón
+  ✔ asiento "1A" → 400 por patrón
+  ✔ asiento "A" → 400 por patrón
+  ✔ asiento "A-1" → 400 por patrón
+  ✔ asiento vacío o solo espacios: el controlador lo deja pasar y el dominio responde 400
+  ✔ asiento con espacios y minúscula → se recorta y se pasa a mayúsculas
+✔ traducirPeticion: asiento
+▶ traducirPeticion: nombre_cliente
+  ✔ 121 caracteres → 400 "no puede superar 120 caracteres"
+  ✔ hallazgo: el largo se mide después de recortar (120 + espacios → 201)
+  ✔ solo espacios: pasa el controlador y el dominio responde 400
+  ✔ funcion_id vacío: pasa el controlador y el dominio responde 400
+✔ traducirPeticion: nombre_cliente
+▶ ReservasController.ejecutar
+  ✔ cuerpo válido → 201 con el DTO de reserva y fecha ISO; valores recortados
+  ✔ el repositorio lanza AsientoOcupadoError → 409 ASIENTO_OCUPADO con su mensaje
+  ✔ el repositorio lanza ServicioNoDisponibleError → 503 SERVICIO_NO_DISPONIBLE
+  ✔ error inesperado → 500 ERROR_INTERNO genérico y lo registra con console.error
+✔ ReservasController.ejecutar
+▶ ReservasController.reservar
+  ✔ 201 → pone Location, luego status y responde el resultado como JSON
+  ✔ error → no pone Location; status del resultado y el error como JSON
+✔ ReservasController.reservar
+▶ exigirJson
+  ✔ Content-Type JSON → llama a next() y no responde
+  ✔ otro Content-Type → 415 SOLICITUD_MALFORMADA y no llama a next()
+✔ exigirJson
+ℹ tests 31
+ℹ suites 6
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms (variable)
+ℹ start of coverage report
+ℹ -----------------------------------------------------------------------------
+ℹ file                         | line % | branch % | funcs % | uncovered lines
+ℹ -----------------------------------------------------------------------------
+ℹ lumiereApp                   |        |          |         | 
+ℹ  backend                     |        |          |         | 
+ℹ   packages                   |        |          |         | 
+ℹ    reservas                  |        |          |         | 
+ℹ     src                      |        |          |         | 
+ℹ      presentation            |        |          |         | 
+ℹ       reservas.controller.ts | 100.00 |   100.00 |  100.00 | 
+ℹ -----------------------------------------------------------------------------
+ℹ all files                    | 100.00 |   100.00 |  100.00 | 
+ℹ -----------------------------------------------------------------------------
+ℹ end of coverage report
