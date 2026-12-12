@@ -1,24 +1,16 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { PeliculaCard } from '../../components/PeliculaCard/PeliculaCard.tsx'
+import { useCatalogo } from '../../context/catalogoContext.ts'
 import { useSede } from '../../context/sedeContext.ts'
-import { funciones } from '../../data/funciones.mock.ts'
-import { peliculas } from '../../data/peliculas.mock.ts'
 import type { Clasificacion, Pelicula } from '../../data/peliculas.mock.ts'
-import { sedes } from '../../data/sedes.mock.ts'
 import styles from './Peliculas.module.scss'
 
-// Las opciones de cada filtro salen de los datos: al sumar cines, géneros o
-// formatos aparecen aquí sin tocar esta pantalla.
-const ORDEN_CENSURA: Clasificacion[] = ['APT', 'M14', 'M18', 'R']
-const opcionesGenero = [...new Set(peliculas.flatMap((p) => p.generos))].sort((a, b) => a.localeCompare(b, 'es'))
-const opcionesIdioma = [...new Set(funciones.map((f) => f.idioma))]
-const opcionesFormato = [...new Set(sedes.flatMap((s) => s.formatos))]
-const opcionesCensura = ORDEN_CENSURA.filter((c) => peliculas.some((p) => p.clasificacion === c))
+type Seccion = Pelicula['estado']
 
-type Seccion = Extract<Pelicula['estado'], 'cartelera' | 'preventa'>
 const SECCIONES: { id: Seccion; texto: string }[] = [
-  { id: 'cartelera', texto: 'Cartelera' },
+  { id: 'cartelera', texto: 'En cartelera' },
   { id: 'preventa', texto: 'Preventa' },
+  { id: 'proximamente', texto: 'Próximamente' },
 ]
 
 const alternar = <T,>(lista: T[], valor: T) => (lista.includes(valor) ? lista.filter((v) => v !== valor) : [...lista, valor])
@@ -30,8 +22,6 @@ interface GrupoProps<T extends string> {
   alCambiar: (elegidas: T[]) => void
 }
 
-// Filtro desplegable de selección múltiple: el botón abre las casillas.
-// Sin nada marcado no filtra.
 function GrupoOpciones<T extends string>({ titulo, opciones, elegidas, alCambiar }: GrupoProps<T>) {
   return (
     <details className={styles.grupo}>
@@ -52,26 +42,35 @@ function GrupoOpciones<T extends string>({ titulo, opciones, elegidas, alCambiar
 }
 
 export default function Peliculas() {
-  // El cine se elige en el header: aquí solo se lee.
+  const { peliculas, funciones } = useCatalogo()
   const { sede } = useSede()
 
   const [seccion, setSeccion] = useState<Seccion>('cartelera')
+  const [busqueda, setBusqueda] = useState('')
   const [generos, setGeneros] = useState<string[]>([])
   const [idiomas, setIdiomas] = useState<string[]>([])
   const [formatos, setFormatos] = useState<string[]>([])
   const [censuras, setCensuras] = useState<Clasificacion[]>([])
 
+  const opcionesGenero = useMemo(() => [...new Set(peliculas.flatMap((p) => p.generos))].sort(), [peliculas])
+  const opcionesIdioma = useMemo(() => [...new Set(funciones.map((f) => f.idioma))].sort(), [funciones])
+  const opcionesFormato = useMemo(() => [...new Set(funciones.map((f) => f.formato))].sort(), [funciones])
+  const opcionesCensura = useMemo(
+    () => [...new Set(peliculas.map((p) => p.clasificacion))].sort() as Clasificacion[],
+    [peliculas]
+  )
+
   const limpiar = () => {
+    setBusqueda('')
     setGeneros([])
     setIdiomas([])
     setFormatos([])
     setCensuras([])
   }
 
-  const hayFiltros = generos.length + idiomas.length + formatos.length + censuras.length > 0
+  const hayFiltros = busqueda.trim().length > 0 || generos.length + idiomas.length + formatos.length + censuras.length > 0
+  const filtroTexto = busqueda.trim().toLowerCase()
 
-  // Idioma y formato dependen de las funciones del cine; género y censura, de la película.
-  // Sin cine elegido se consideran las funciones de todos.
   const conFuncion = new Set(
     funciones
       .filter(
@@ -82,13 +81,19 @@ export default function Peliculas() {
       )
       .map((f) => f.peliculaId),
   )
-  const resultado = peliculas.filter(
-    (p) =>
-      p.estado === seccion &&
-      conFuncion.has(p.id) &&
-      (generos.length === 0 || p.generos.some((g) => generos.includes(g))) &&
-      (censuras.length === 0 || censuras.includes(p.clasificacion)),
-  )
+
+  const resultado = peliculas.filter((p) => {
+    const pasaSeccion = p.estado === seccion
+    const pasaFuncion = seccion === 'proximamente' ? idiomas.length === 0 && formatos.length === 0 : conFuncion.has(p.id)
+    const pasaGenero = generos.length === 0 || p.generos.some((g) => generos.includes(g))
+    const pasaCensura = censuras.length === 0 || censuras.includes(p.clasificacion)
+    const pasaTexto =
+      !filtroTexto ||
+      p.titulo.toLowerCase().includes(filtroTexto) ||
+      p.sinopsis.toLowerCase().includes(filtroTexto) ||
+      (p.director?.toLowerCase().includes(filtroTexto) ?? false)
+    return pasaSeccion && pasaFuncion && pasaGenero && pasaCensura && pasaTexto
+  })
 
   return (
     <section className={styles.pagina}>
@@ -127,6 +132,15 @@ export default function Peliculas() {
               </button>
             )}
           </div>
+
+          <input
+            type="search"
+            className={styles.buscar}
+            placeholder="Buscar título o director…"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            aria-label="Buscar película"
+          />
 
           <GrupoOpciones titulo="Género" opciones={opcionesGenero} elegidas={generos} alCambiar={setGeneros} />
           <GrupoOpciones titulo="Idioma" opciones={opcionesIdioma} elegidas={idiomas} alCambiar={setIdiomas} />

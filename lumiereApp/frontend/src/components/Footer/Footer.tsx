@@ -42,7 +42,7 @@ const redes = [
 
 export function Footer() {
   return (
-    <footer className={styles.footer}>
+    <footer className={styles.footer} data-no-print>
       <div className={styles.contenido}>
         <div className={styles.marca}>
           <Link to="/" aria-label="Lumiere Cines, inicio">

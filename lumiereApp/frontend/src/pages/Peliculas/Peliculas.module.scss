@@ -189,6 +189,23 @@
   }
 }
 
+.buscar {
+  width: 100%;
+  margin: 0.9rem 0 0.35rem;
+  padding: 0.6rem 0.85rem;
+  font: inherit;
+  font-size: 0.86rem;
+  color: var(--cream);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+
+  &:focus-visible {
+    border-color: var(--gold);
+    outline: none;
+  }
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));

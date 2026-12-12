@@ -4,12 +4,13 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { PeliculaCarousel } from '../../components/PeliculaCarousel/PeliculaCarousel.tsx'
 import { PeliculaDatos } from '../../components/PeliculaDatos/PeliculaDatos.tsx'
 import { Poster } from '../../components/Poster/Poster.tsx'
+import { BotonTrailer } from '../../components/Trailer/Trailer.tsx'
+import { TextoExpandible } from '../../components/TextoExpandible/TextoExpandible.tsx'
+import { useCatalogo } from '../../context/catalogoContext.ts'
 import { useSede } from '../../context/sedeContext.ts'
-import { funciones } from '../../data/funciones.mock.ts'
-import type { Funcion } from '../../data/funciones.mock.ts'
-import { peliculas } from '../../data/peliculas.mock.ts'
 import type { Pelicula } from '../../data/peliculas.mock.ts'
-import EnConstruccion from '../EnConstruccion/EnConstruccion.tsx'
+import type { FuncionApi } from '../../services/api.ts'
+import NoEncontrado from '../NoEncontrado/NoEncontrado.tsx'
 import styles from './PeliculaDetalle.module.scss'
 
 const ETIQUETA_ESTADO: Record<Pelicula['estado'], string> = {
@@ -24,7 +25,6 @@ function fechaLarga(iso: string): string {
   return aFecha(iso).toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-// Pestaña de día: "Hoy", "Mañana" o el día de la semana, con el número y el mes debajo.
 function nombreDia(iso: string): { dia: string; fecha: string } {
   const d = aFecha(iso)
   const hoy = new Date()
@@ -34,14 +34,14 @@ function nombreDia(iso: string): { dia: string; fecha: string } {
   return { dia, fecha: d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short' }) }
 }
 
-// Una función de hoy cuya hora ya pasó no se puede comprar.
-function yaPaso(f: Funcion): boolean {
+function yaPaso(f: FuncionApi): boolean {
   return new Date(`${f.fecha}T${f.hora}`) < new Date()
 }
 
-const porHora = (a: Funcion, b: Funcion) => a.hora.localeCompare(b.hora)
+const porHora = (a: FuncionApi, b: FuncionApi) => a.hora.localeCompare(b.hora)
 
 function Horarios({ pelicula }: { pelicula: Pelicula }) {
+  const { funciones } = useCatalogo()
   const { sede, cambiarSede } = useSede()
   const [fecha, setFecha] = useState('')
 
@@ -54,8 +54,6 @@ function Horarios({ pelicula }: { pelicula: Pelicula }) {
     )
   }
 
-  // Los días salen de todas las funciones de la película;
-  // el cine elegido (debajo) decide qué horarios se ven.
   const propias = funciones.filter((f) => f.peliculaId === pelicula.id)
   const fechas = [...new Set(propias.map((f) => f.fecha))].sort()
 
@@ -64,7 +62,6 @@ function Horarios({ pelicula }: { pelicula: Pelicula }) {
   const fechaActiva = fechas.includes(fecha) ? fecha : fechas[0]
   const delDia = propias.filter((f) => f.fecha === fechaActiva)
   const visibles = delDia.filter((f) => f.sedeId === sede?.id).sort(porHora)
-  // Un grupo por cada combinación de formato e idioma, como "2D · Doblada".
   const grupos = [...new Set(visibles.map((f) => `${f.formato} · ${f.idioma}`))]
 
   return (
@@ -88,7 +85,6 @@ function Horarios({ pelicula }: { pelicula: Pelicula }) {
         })}
       </div>
 
-      {/* Parece un desplegable, pero abre el selector de cine de siempre. */}
       <button type="button" className={styles.selectorCine} onClick={cambiarSede} aria-label="Cambiar de cine">
         <span className={styles.selectorEtiqueta}>Cine</span>
         <strong>{sede ? sede.nombre : 'Elige tu cine'}</strong>
@@ -113,8 +109,12 @@ function Horarios({ pelicula }: { pelicula: Pelicula }) {
                         {f.hora}
                       </span>
                     ) : (
-                      // Aún sin pantalla de compra: cae en la ruta comodín.
-                      <Link key={f.id} to={`/funciones/${f.id}`} className={styles.hora}>
+                      <Link
+                        key={f.id}
+                        to={`/funciones/${f.id}`}
+                        className={styles.hora}
+                        title={`${f.sala} · S/ ${f.precio.toFixed(2)}`}
+                      >
                         {f.hora}
                       </Link>
                     ),
@@ -129,11 +129,11 @@ function Horarios({ pelicula }: { pelicula: Pelicula }) {
 }
 
 function Detalle({ pelicula }: { pelicula: Pelicula }) {
+  const { peliculas } = useCatalogo()
   const { hash } = useLocation()
   const { titulo, sinopsis, generos, estado, fechaEstreno, director, reparto, tono } = pelicula
   const otras = peliculas.filter((p) => p.id !== pelicula.id && p.estado !== 'proximamente')
 
-  // Al entrar desde otra película se empieza arriba, salvo que se pida ir a los horarios.
   useEffect(() => {
     if (hash) document.querySelector(hash)?.scrollIntoView()
     else window.scrollTo(0, 0)
@@ -150,7 +150,7 @@ function Detalle({ pelicula }: { pelicula: Pelicula }) {
             <h1>{titulo}</h1>
             <p className={styles.generos}>{generos.join(' · ')}</p>
             <PeliculaDatos pelicula={pelicula} grande />
-            <p className={styles.sinopsis}>{sinopsis}</p>
+            <TextoExpandible texto={sinopsis} lineas={3} className={styles.sinopsis} />
 
             <dl className={styles.ficha}>
               {director && (
@@ -173,11 +173,14 @@ function Detalle({ pelicula }: { pelicula: Pelicula }) {
               )}
             </dl>
 
-            {estado !== 'proximamente' && (
-              <a href="#horarios" className={styles.comprar}>
-                Comprar entradas
-              </a>
-            )}
+            <div className={styles.botones}>
+              {estado !== 'proximamente' && (
+                <a href="#horarios" className={styles.comprar}>
+                  Comprar entradas
+                </a>
+              )}
+              <BotonTrailer pelicula={pelicula} />
+            </div>
           </div>
         </div>
       </section>
@@ -189,7 +192,7 @@ function Detalle({ pelicula }: { pelicula: Pelicula }) {
 
       {otras.length > 0 && (
         <section className={styles.seccion}>
-          <h2>También en Lumiere</h2>
+          <h2>También en cartelera</h2>
           <PeliculaCarousel peliculas={otras} />
         </section>
       )}
@@ -198,9 +201,11 @@ function Detalle({ pelicula }: { pelicula: Pelicula }) {
 }
 
 export default function PeliculaDetalle() {
+  const { peliculas } = useCatalogo()
   const { id } = useParams()
   const pelicula = peliculas.find((p) => p.id === Number(id))
-  if (!pelicula) return <EnConstruccion />
-  // `key` reinicia el día elegido al pasar de una película a otra.
+
+  if (!pelicula) return <NoEncontrado />
+
   return <Detalle key={pelicula.id} pelicula={pelicula} />
 }

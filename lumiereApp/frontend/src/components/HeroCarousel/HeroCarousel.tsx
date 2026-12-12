@@ -6,6 +6,8 @@ import { Link } from 'react-router-dom'
 import type { Pelicula } from '../../data/peliculas.mock.ts'
 import { PeliculaDatos } from '../PeliculaDatos/PeliculaDatos.tsx'
 import { Poster } from '../Poster/Poster.tsx'
+import { BotonTrailer } from '../Trailer/Trailer.tsx'
+import { TextoExpandible } from '../TextoExpandible/TextoExpandible.tsx'
 import styles from './HeroCarousel.module.scss'
 
 const INTERVALO_MS = 6000
@@ -57,14 +59,12 @@ export function HeroCarousel({ peliculas }: Props) {
                   <h1>{p.titulo}</h1>
                   <p className={styles.meta}>{p.generos.join(' · ')}</p>
                   <PeliculaDatos pelicula={p} grande />
-                  <p className={styles.sinopsis}>{p.sinopsis}</p>
+                  <TextoExpandible texto={p.sinopsis} lineas={2} className={styles.sinopsis} />
                   <div className={styles.botones}>
                     <Link to={`/pelicula/${p.id}#horarios`} className={styles.primario}>
                       Comprar entradas
                     </Link>
-                    <Link to={`/pelicula/${p.id}`} className={styles.secundario}>
-                      Ver detalle
-                    </Link>
+                    <BotonTrailer pelicula={p} />
                   </div>
                 </div>
                 <Poster pelicula={p} className={styles.poster} />

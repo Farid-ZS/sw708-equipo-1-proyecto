@@ -1,12 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { useSede } from '../../context/sedeContext.ts'
+import { CinesCarousel } from '../../components/CinesCarousel/CinesCarousel.tsx'
+import { DulceriaCarousel } from '../../components/DulceriaCarousel/DulceriaCarousel.tsx'
 import { HeroCarousel } from '../../components/HeroCarousel/HeroCarousel.tsx'
 import { PeliculaCard } from '../../components/PeliculaCard/PeliculaCard.tsx'
 import { PeliculaCarousel } from '../../components/PeliculaCarousel/PeliculaCarousel.tsx'
-import { peliculas } from '../../data/peliculas.mock.ts'
+import { useCatalogo } from '../../context/catalogoContext.ts'
+import { useSede } from '../../context/sedeContext.ts'
 import styles from './Home.module.scss'
 
 export default function Home() {
+  const { peliculas, productos, sedes } = useCatalogo()
   const { sede, requerirSede } = useSede()
   const navigate = useNavigate()
 
@@ -14,6 +17,7 @@ export default function Home() {
   const enPreventa = peliculas.filter((p) => p.estado === 'preventa')
   const proximamente = peliculas.filter((p) => p.estado === 'proximamente')
   const destacadas = enCartelera.slice(0, 4)
+  const combosDestacados = productos.filter((p) => p.destacado || p.categoria === 'combos')
 
   return (
     <>
@@ -36,14 +40,14 @@ export default function Home() {
         <>
           <div className={styles.divisor}>
             <Link
-              to="/cartelera"
+              to="/peliculas"
               className={styles.verMas}
               onClick={(e) => {
                 e.preventDefault()
-                requerirSede(() => navigate('/cartelera'))
+                requerirSede(() => navigate('/peliculas'))
               }}
             >
-              Ver más
+              Ver toda la cartelera
             </Link>
           </div>
 
@@ -56,10 +60,31 @@ export default function Home() {
         </>
       )}
 
+      {combosDestacados.length > 0 && (
+        <section id="dulceria" className={styles.seccion}>
+          <h2>Dulcería Lumiere</h2>
+          <p className={styles.sedeActual}>Combos recién hechos listos para recoger antes de tu función</p>
+          <DulceriaCarousel productos={combosDestacados} />
+          <div className={styles.divisor}>
+            <Link to="/dulceria" className={styles.verMas}>
+              Explorar toda la dulcería
+            </Link>
+          </div>
+        </section>
+      )}
+
       <section id="proximamente" className={styles.seccion}>
         <h2>Próximamente</h2>
         <PeliculaCarousel peliculas={proximamente} />
       </section>
+
+      {sedes.length > 0 && (
+        <section id="cines" className={styles.seccion}>
+          <h2>Nuestros Cines</h2>
+          <p className={styles.sedeActual}>Elige el complejo Lumiere más cercano a ti</p>
+          <CinesCarousel sedes={sedes} />
+        </section>
+      )}
     </>
   )
 }

@@ -150,3 +150,57 @@
   font-size: 0.85rem;
   color: var(--muted);
 }
+
+.alertaError {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+  color: #ffb8b8;
+  background: rgba(180, 42, 42, 0.22);
+  border: 1px solid rgba(220, 80, 80, 0.45);
+  border-radius: var(--radius);
+}
+
+.alertaOk {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--gold-soft);
+  background: rgba(196, 137, 30, 0.14);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.demoBox {
+  margin-top: 1.25rem;
+  padding: 0.85rem;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 0.45rem;
+
+  p {
+    margin: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+.demoBtn {
+  text-align: left;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--cream);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover {
+    border-color: var(--gold);
+    color: var(--gold-soft);
+  }
+}

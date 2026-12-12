@@ -6,6 +6,8 @@ export interface SedeCtx {
   sede: Sede | null
   /** Abre el selector para elegir o cambiar de cine. */
   cambiarSede: () => void
+  /** Selecciona directamente una sede (p. ej. desde Nuestros Cines). */
+  seleccionarSede: (nueva: Sede) => void
   /**
    * Para acciones que sí necesitan cine (comprar entradas, ver funciones…):
    * si ya hay uno, ejecuta `accion` de una vez; si no, abre el selector y la

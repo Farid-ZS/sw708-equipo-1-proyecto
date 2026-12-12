@@ -66,3 +66,40 @@ h3 {
   outline: 2px solid var(--gold-soft);
   outline-offset: 3px;
 }
+
+// Impresión de entradas: solo el contenido principal
+@media print {
+  :root,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  [data-no-print] {
+    display: none !important;
+  }
+}
+
+// Esqueleto de carga reutilizable
+.esqueleto {
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--surface-2) 25%, #33271a 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: esqueleto-brillo 1.4s linear infinite;
+}
+
+@keyframes esqueleto-brillo {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,225 @@
+// Mapa de sala plano: butacas circulares, sin brillos.
+$borde: rgba(255, 255, 255, 0.1);
+$texto-sec: #a39d93;
+
+.sala {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.pantallaWrap {
+  width: 80%;
+  max-width: 520px;
+  margin: 0 auto 0.5rem;
+  text-align: center;
+}
+
+.pantalla {
+  height: 6px;
+  background: #8d877e;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.pantallaTexto {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: $texto-sec;
+}
+
+.scroll {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.mapa {
+  display: grid;
+  gap: 0.4rem;
+  justify-content: center;
+  min-width: max-content;
+  margin: 0 auto;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+}
+
+.letra {
+  width: 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: $texto-sec;
+}
+
+.bloque {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.numCol {
+  width: 2.1rem;
+  text-align: center;
+  font-size: 0.65rem;
+  color: #6f6a62;
+}
+
+// Butaca con respaldo redondeado y apoyabrazos
+.butaca {
+  position: relative;
+  width: 2.1rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 9px 9px 4px 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  transition: transform 0.12s, background 0.12s, border-color 0.12s;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    width: 3px;
+    height: 55%;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+  &::before {
+    left: 2px;
+  }
+  &::after {
+    right: 2px;
+  }
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.libre {
+  background: #3a2c19;
+  border: 1px solid rgba(196, 137, 30, 0.35);
+  color: var(--cream);
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold-soft);
+  }
+}
+
+.elegida {
+  background: var(--gold);
+  border: 1px solid var(--gold-soft);
+  color: #111;
+}
+
+.ocupada {
+  background: #23201c;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(184, 169, 138, 0.25);
+  cursor: not-allowed;
+
+  &::before,
+  &::after {
+    opacity: 0.12;
+  }
+}
+
+.accesible.libre {
+  background: #1e2b3f;
+  border-color: rgba(96, 165, 250, 0.7);
+  color: #93c5fd;
+}
+
+.suelta {
+  outline: 2px dashed #e5484d;
+  outline-offset: 2px;
+}
+
+.entrada {
+  font-size: 0.72rem;
+  color: #6f6a62;
+}
+
+.leyenda {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid $borde;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.8rem;
+  color: $texto-sec;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+}
+
+.muestra {
+  display: inline-grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.05rem;
+  border-radius: 5px 5px 2px 2px;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  &:hover {
+    transform: none;
+  }
+
+  svg {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+@media (max-width: 560px) {
+  .fila {
+    gap: 0.5rem;
+  }
+  .bloque {
+    gap: 0.22rem;
+  }
+  .butaca,
+  .numCol {
+    width: 1.45rem;
+  }
+  .butaca {
+    height: 1.4rem;
+    border-radius: 6px 6px 3px 3px;
+
+    &::before,
+    &::after {
+      width: 2px;
+    }
+
+    svg {
+      width: 10px;
+      height: 10px;
+    }
+  }
+  .numCol {
+    font-size: 0.56rem;
+  }
+  .letra {
+    width: 0.85rem;
+    font-size: 0.66rem;
+  }
+}

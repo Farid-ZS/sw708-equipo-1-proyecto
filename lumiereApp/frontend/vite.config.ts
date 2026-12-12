@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     port: 5180,
     strictPort: true,
-    // El frontend llama a /api/... y Vite lo reenvía al backend.
-    proxy: { '/api': 'http://backend:3000' },
+    // El frontend llama a /api/... y Vite lo reenvía al backend (local: 4000, Docker: backend:3000).
+    proxy: { '/api': process.env.VITE_API_TARGET ?? 'http://localhost:4000' },
   },
 })

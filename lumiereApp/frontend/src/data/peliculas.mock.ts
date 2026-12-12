@@ -24,6 +24,8 @@ export interface Pelicula {
   fechaEstreno?: string
   director?: string
   reparto?: string[]
+  /** ID o URL de YouTube del tráiler. */
+  trailer?: string
 }
 
 export const peliculas: Pelicula[] = [

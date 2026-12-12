@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import logo from '../../assets/images/logo_lumiere.png'
-import { sedes } from '../../data/sedes.mock.ts'
+import { useCatalogo } from '../../context/catalogoContext.ts'
 import type { Sede } from '../../data/sedes.mock.ts'
 import styles from './SedeSelector.module.scss'
 
@@ -14,6 +14,7 @@ interface Props {
 const normalizar = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
 export function SedeSelector({ abierto, sedeActual, alElegir, alCerrar }: Props) {
+  const { sedes } = useCatalogo()
   const dialogo = useRef<HTMLDialogElement>(null)
   const [busqueda, setBusqueda] = useState('')
 

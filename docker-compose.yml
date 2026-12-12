@@ -33,6 +33,8 @@ services:
   frontend:
     build:
       context: ./lumiereApp/frontend
+    environment:
+      VITE_API_TARGET: http://backend:3000
     ports:
       - "5180:5180"
     depends_on:

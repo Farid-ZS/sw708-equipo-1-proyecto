@@ -1,0 +1,406 @@
+// Mismo panel lateral Art Deco (borde derecho) que SedeSelector y Acceso.
+.dialogo {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(440px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 1.5rem 1.5rem 1.75rem;
+  color: var(--cream);
+  background: var(--surface);
+  border: none;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  animation: entrar-panel 0.25s ease-out;
+
+  &:not([open]) {
+    display: none;
+  }
+
+  &::backdrop {
+    background: rgba(8, 6, 3, 0.58);
+    backdrop-filter: blur(2px);
+  }
+}
+
+@keyframes entrar-panel {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.cabecera {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.logo {
+  height: 3.1rem;
+}
+
+.cerrar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.55rem;
+  line-height: 1;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+
+  &:hover {
+    border-color: var(--gold);
+    color: var(--gold-soft);
+  }
+}
+
+.tituloRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+
+  h2 {
+    font-size: 1.55rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+  }
+}
+
+.pill {
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.45rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--gold);
+}
+
+.recojo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  span {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  strong {
+    font-size: 0.94rem;
+    color: var(--cream);
+  }
+
+  button {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    &:hover {
+      border-color: var(--gold);
+      color: var(--cream);
+    }
+  }
+}
+
+.vacio {
+  margin: auto 0;
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: var(--gold-soft);
+  background: rgba(18, 14, 9, 0.45);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+
+  strong {
+    display: block;
+    margin-top: 0.75rem;
+    font-size: 1.05rem;
+    color: var(--cream);
+  }
+
+  p {
+    margin: 0.4rem 0 1.25rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+}
+
+.irDulceria {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--gold);
+  border-radius: var(--radius);
+
+  &:hover {
+    background: var(--gold-soft);
+  }
+}
+
+.listaHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.vaciar {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: underline;
+
+  &:hover {
+    color: #ffb8b8;
+  }
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.item {
+  padding: 0.9rem 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.itemTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+
+  strong {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--cream);
+  }
+
+  span {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+}
+
+.quitar {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 1.15rem;
+  line-height: 1;
+
+  &:hover {
+    border-color: rgba(220, 80, 80, 0.45);
+    color: #ffb8b8;
+  }
+}
+
+.itemBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.16rem 0.32rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  button {
+    width: 1.6rem;
+    height: 1.6rem;
+    background: transparent;
+    border: none;
+    color: var(--gold-soft);
+    font-size: 1.05rem;
+  }
+
+  span {
+    min-width: 1.2rem;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+}
+
+.subtotal {
+  font-size: 0.98rem;
+  color: var(--gold-soft);
+}
+
+.pie {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 0.9rem;
+}
+
+.desglose {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.gratis {
+  color: #8ee09c;
+  font-weight: 600;
+}
+
+.total {
+  margin-top: 0.3rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--border);
+  color: var(--cream);
+  font-size: 1.05rem;
+
+  strong {
+    font-size: 1.35rem;
+    color: var(--gold-soft);
+  }
+}
+
+.titular {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+
+  strong {
+    color: var(--cream);
+  }
+}
+
+.avisoCuenta {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.82rem;
+  color: var(--gold-soft);
+  background: rgba(196, 137, 30, 0.1);
+  border: 1px dashed rgba(196, 137, 30, 0.45);
+  border-radius: 10px;
+}
+
+.primario {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--gold);
+  border: none;
+  border-radius: var(--radius);
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) {
+    background: var(--gold-soft);
+  }
+}
+
+.recibo {
+  padding: 1rem;
+  background: rgba(70, 150, 90, 0.12);
+  border: 1px dashed rgba(120, 210, 140, 0.5);
+  border-radius: 12px;
+  font-size: 0.86rem;
+
+  p {
+    margin: 0.2rem 0;
+  }
+}
+
+.reciboOk {
+  font-weight: 700;
+  color: #8ee09c;
+}
+
+.codigo {
+  font-family: monospace;
+  font-size: 0.74rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.verReservas {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--gold-soft);
+  text-decoration: underline;
+}
+
+.error {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.84rem;
+  color: #ffb8b8;
+  background: rgba(180, 42, 42, 0.22);
+  border: 1px solid rgba(220, 80, 80, 0.45);
+  border-radius: var(--radius);
+}
+

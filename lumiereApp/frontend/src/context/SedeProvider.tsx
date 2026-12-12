@@ -1,30 +1,31 @@
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { SedeSelector } from '../components/SedeSelector/SedeSelector.tsx'
-import { sedes } from '../data/sedes.mock.ts'
 import type { Sede } from '../data/sedes.mock.ts'
+import { useCatalogo } from './catalogoContext.ts'
 import { Contexto } from './sedeContext.ts'
 
 const CLAVE = 'lumiere.sede'
 
-function leerSedeGuardada(): Sede | null {
+function leerSedeIdGuardada(): number | null {
   try {
     const id = Number(localStorage.getItem(CLAVE))
-    return sedes.find((s) => s.id === id) ?? null
+    return Number.isInteger(id) && id > 0 ? id : null
   } catch {
     return null
   }
 }
 
-// La sede ya no es obligatoria para navegar: solo se pide cuando el usuario
-// intenta comprar entradas o alguna acción que la necesite (ver requerirSede).
 export function SedeProvider({ children }: { children: ReactNode }) {
-  const [sede, setSede] = useState<Sede | null>(leerSedeGuardada)
+  const { sedes } = useCatalogo()
+  const [sedeId, setSedeId] = useState<number | null>(leerSedeIdGuardada)
   const [selectorAbierto, setSelectorAbierto] = useState(false)
   const accionPendiente = useRef<(() => void) | null>(null)
 
-  const elegir = (nueva: Sede) => {
-    setSede(nueva)
+  const sede: Sede | null = sedes.find((s) => s.id === sedeId) ?? null
+
+  const seleccionarSede = (nueva: Sede) => {
+    setSedeId(nueva.id)
     setSelectorAbierto(false)
     try {
       localStorage.setItem(CLAVE, String(nueva.id))
@@ -51,12 +52,12 @@ export function SedeProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Contexto.Provider value={{ sede, cambiarSede, requerirSede }}>
+    <Contexto.Provider value={{ sede, cambiarSede, seleccionarSede, requerirSede }}>
       {children}
       <SedeSelector
         abierto={selectorAbierto}
         sedeActual={sede}
-        alElegir={elegir}
+        alElegir={seleccionarSede}
         alCerrar={() => {
           setSelectorAbierto(false)
           accionPendiente.current = null

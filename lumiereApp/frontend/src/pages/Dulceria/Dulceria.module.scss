@@ -1,0 +1,229 @@
+.pagina {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 2rem var(--gutter) 5rem;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem 2.25rem;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 85% 20%, rgba(196, 137, 30, 0.22), transparent 55%),
+    linear-gradient(135deg, var(--surface-2), var(--surface));
+  margin-bottom: 2.25rem;
+
+  h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+}
+
+.eyebrow {
+  margin: 0 0 0.3rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.sub {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+}
+
+.sedeBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--gold-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.btnBolsaHero {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  background: rgba(18, 14, 9, 0.75);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover {
+    background: var(--gold);
+    color: var(--bg);
+  }
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.tab,
+.tabActiva {
+  padding: 0.45rem 1rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+
+  &:hover {
+    border-color: var(--gold);
+    color: var(--gold-soft);
+  }
+}
+
+.tabActiva {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+  font-weight: 600;
+
+  &:hover {
+    color: var(--bg);
+  }
+}
+
+.buscar {
+  padding: 0.55rem 0.95rem;
+  min-width: 260px;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--cream);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+
+  &:focus-visible {
+    border-color: var(--gold);
+    outline: none;
+  }
+}
+
+.secciones {
+  display: grid;
+  gap: 3rem;
+}
+
+.seccion {
+  min-width: 0;
+}
+
+.seccionTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  h2 {
+    font-size: 1.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+}
+
+.verTodo {
+  padding: 0.4rem 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--gold);
+    color: var(--cream);
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 2rem 1.25rem;
+}
+
+.sinResultados {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+// Pastilla flotante abajo a la derecha solo cuando hay productos en la bolsa
+.flotante {
+  position: fixed;
+  right: var(--gutter);
+  bottom: 1.5rem;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+  border: none;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s, filter 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+}
+
+.flotanteBadge {
+  min-width: 1.55rem;
+  height: 1.55rem;
+  padding: 0 0.4rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  background: var(--bg);
+}
